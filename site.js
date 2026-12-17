@@ -6,17 +6,18 @@ function reportGoal(name) {
 }
 
 const entry = document.querySelector("#entry");
-const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
-if (location.hash !== "#play" || reloaded) {
+{
   const city = new Image();
   city.src = "media/city.webp";
-  entry.hidden = false;
   document.querySelector("main").inert = true;
   document.querySelector("footer").inert = true;
   const button = entry.querySelector("#connect");
+  button.disabled = false;
   button.focus({ preventScroll: true });
   button.onclick = async event => {
     button.disabled = true;
+    if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
+    window.scrollTo({top:0,behavior:"instant"});
     reportGoal("connect");
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       entry.classList.add("activating");
@@ -46,7 +47,7 @@ if (location.hash !== "#play" || reloaded) {
     }
     document.querySelector("main").inert = false;
     document.querySelector("footer").inert = false;
-    const target = document.getElementById(location.hash.slice(1)) ?? document.querySelector("#top");
+    const target = document.querySelector("#top");
     target.scrollIntoView({behavior: "instant"});
     if (event.detail === 0) {
       target.querySelector("a[href], button")?.focus({preventScroll:true});

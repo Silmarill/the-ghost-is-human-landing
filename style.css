@@ -33,13 +33,14 @@ nav,.actions,.link,footer,#connect {
 
 /* Studio title */
 body:has(#entry:not([hidden])) {overflow:hidden}
+body:has(#entry:not(.connecting)) main,body:has(#entry:not(.connecting)) footer {visibility:hidden}
 #entry:not([hidden]) {
   position:fixed; inset:0; z-index:5; width:100%; height:100%;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   color:var(--white); outline:none; isolation:isolate; overflow:hidden;
   background:transparent
 }
-#entry:after {content:""; position:absolute; inset:0; z-index:-3; background:url(media/city.webp) center/cover}
+#entry:after {content:""; position:absolute; inset:0; z-index:-3; background:#030910 url(media/city.webp) center/cover}
 #entry:before {
   content:""; position:absolute; inset:0; z-index:-1;
   background:radial-gradient(ellipse at 50% 46%,#020911b8 10%,#01081342 55%,#01050cc9),

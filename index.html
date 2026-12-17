@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Neon Noir — Чья это память?</title>
+  <title>[The Ghost Is Human] Neon Noir</title>
   <meta name="description" content="Neon Noir — сюжетный FPS-рогалик для Windows. Войдите в чужую память и помогите людям и синтетикам вырваться из прошлого.">
   <link rel="icon" type="image/svg+xml" href="media/favicon.svg">
   <link rel="stylesheet" href="style.css">
+  <noscript><style>#entry {display:none!important} body {overflow:visible!important} main,footer {visibility:visible!important}</style></noscript>
   <script>
     if (location.protocol === "https:" && location.hostname === "ghost.nekafedra.ru") {
       (function(m,e,t,r,i,k,a){
@@ -61,7 +62,7 @@
     <g id="identity"><use href="#gear"/><use href="#sides"/><use href="#dreamer"/></g>
   </defs>
 </svg>
-<div id="entry" hidden>
+<div id="entry">
   <span class="echo" aria-hidden="true"></span>
   <canvas class="pixels" aria-hidden="true"></canvas>
   <svg viewBox="0 0 180 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
@@ -88,7 +89,7 @@
     <span lang="en">The machine generates.</span>
     <span>Сгенерировано с душой.</span>
   </span>
-  <button id="connect" aria-label="Подключиться" aria-describedby="motto">
+  <button id="connect" aria-label="Подключиться" aria-describedby="motto" disabled>
     <svg viewBox="0 0 180 72" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M1 36h38l9-9h7m70 0h7l9 9h38M48 45h7m70 0h7"/>
       <circle cx="90" cy="36" r="32" fill="#0a131e" stroke-opacity=".7"/>
