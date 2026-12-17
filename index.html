@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Neon Noir — Чья это память?</title>
   <meta name="description" content="Neon Noir — сюжетный FPS-рогалик для Windows. Войдите в чужую память и помогите людям и синтетикам вырваться из прошлого.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script>
     if (location.protocol === "https:" && location.hostname === "ghost.nekafedra.ru") {
@@ -156,16 +157,21 @@
   </section>
   <section id="play">
     <div class="label">PC / Windows</div>
-    <h2>Сеанс уже начался.</h2>
+    <h2>Сеанс уже начался</h2>
     <p>За вход платить необязательно.<br>Исход будет один.</p>
     <div class="actions">
       <button class="choice" id="download"><span class="shell">Скачать бесплатно</span><small role="status"></small></button>
       <button class="choice" id="vkplay"><span class="shell">Купить на VK Play</span><small role="status"></small></button>
     </div>
-    <a class="link" id="telegram" hidden>Telegram ↗</a>
   </section>
 </main>
-<footer>© THE GHOST IS HUMAN <a href="#top">Наверх ↑</a></footer>
+<footer>
+  <div class="footer-brand">
+    <span>© THE GHOST IS HUMAN</span>
+    <a id="telegram" href="https://t.me/careprofessor" title="Telegram">Сгенерировано с душой</a>
+  </div>
+  <a href="#top">Наверх ↑</a>
+</footer>
 <dialog><button aria-label="Закрыть">×</button><img alt=""></dialog>
 </body>
 </html>

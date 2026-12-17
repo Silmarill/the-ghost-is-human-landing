@@ -1,5 +1,5 @@
 // Заполните перед публикацией. Пустая строка сохраняет статус «Скоро».
-const links = { download: "", vkplay: "", telegram: "" };
+const links = { download: "", vkplay: "" };
 
 function reportGoal(name) {
   window.ym?.(115172623, "reachGoal", name);
@@ -65,7 +65,7 @@ for (const [id, url] of Object.entries(links)) {
     link.append(...control.childNodes);
     link.addEventListener("click", () => reportGoal(id));
     control.replaceWith(link);
-  } else if (id !== "telegram") {
+  } else {
     const status = control.querySelector("small");
     control.addEventListener("click", () => {
       if (control.classList.contains("waiting")) return;
@@ -82,6 +82,8 @@ for (const [id, url] of Object.entries(links)) {
     });
   }
 }
+
+document.querySelector("#telegram").addEventListener("click", () => reportGoal("telegram"));
 
 const shots = ["orpheus", "celia", "ember"];
 const picture = document.querySelector("figure img");
@@ -108,7 +110,7 @@ function glitch(art) {
 
 for (const art of document.querySelectorAll(".art")) {
   art.addEventListener("pointerenter", () => glitch(art));
-  art.querySelector("img").addEventListener("load", () => glitch(art));
+  if (art !== picture.parentElement) art.querySelector("img").addEventListener("load", () => glitch(art));
 }
 
 const sectionObserver = new IntersectionObserver(entries => {
@@ -126,6 +128,49 @@ document.querySelectorAll("#about>*, #cases>.label, #cases>h2, .grid>div, figure
 });
 
 const cases = document.querySelectorAll(".grid div button");
+const caseList = cases[0].parentElement;
+function reserveCaseHeight() {
+  const headersHeight = Array.from(cases).reduce((sum, button) => sum + button.getBoundingClientRect().height, 0);
+  const textHeight = Math.max(...Array.from(cases, button => button.nextElementSibling.querySelector("p").scrollHeight));
+  caseList.style.minHeight = Math.ceil(headersHeight + textHeight) + 1 + "px";
+}
+reserveCaseHeight();
+document.fonts.ready.then(reserveCaseHeight);
+window.addEventListener("resize", reserveCaseHeight);
+
+const shotImages = shots.map(name => {
+  const image = new Image();
+  image.src = "media/" + name + ".webp";
+  return image;
+});
+let shotRequest = 0;
+async function showShot(index, name) {
+  const request = ++shotRequest;
+  const next = shotImages[index];
+  try {
+    await next.decode();
+  } catch {
+    return;
+  }
+  if (request !== shotRequest || picture.src === next.src) return;
+
+  const art = picture.parentElement;
+  art.querySelector(".shot-previous")?.remove();
+  art.querySelector(".slice")?.remove();
+  if (motion.matches) {
+    const previous = picture.cloneNode();
+    previous.className = "shot-previous";
+    previous.alt = "";
+    art.append(previous);
+    const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 650, easing: "ease-in-out", fill: "forwards"
+    });
+    fade.onfinish = () => previous.remove();
+  }
+  picture.src = next.src;
+  picture.alt = "Дело пациента — " + name;
+}
+
 cases.forEach((button, index) => {
   button.onclick = () => {
     const opening = button.getAttribute("aria-expanded") !== "true";
@@ -136,8 +181,7 @@ cases.forEach((button, index) => {
     });
     if (!opening) return;
     reportGoal(shots[index]);
-    picture.src = "media/" + shots[index] + ".webp";
-    picture.alt = "Дело пациента — " + button.querySelector("span").firstChild.textContent;
+    showShot(index, button.querySelector("span").firstChild.textContent);
   };
 });
 
