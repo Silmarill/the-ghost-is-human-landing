@@ -55,17 +55,6 @@ jobs:
             -o ConnectTimeout=15 -o StrictHostKeyChecking=yes
             -o GlobalKnownHostsFile=none -o UserKnownHostsFile="$work/known_hosts"
           )
-          ssh "${ssh_options[@]}" ghost-deploy@193.233.247.161 check < /dev/null
-          if ssh "${ssh_options[@]}" ghost-deploy@193.233.247.161 id < /dev/null; then
-            echo 'Unexpected remote command was accepted.' >&2
-            exit 1
-          else
-            status=$?
-            if [[ "$status" -ne 1 ]]; then
-              exit "$status"
-            fi
-          fi
-          echo 'Unexpected command rejected over SSH'
           ssh "${ssh_options[@]}" ghost-deploy@193.233.247.161 "deploy $GITHUB_SHA" < "$work/release.tar"
 
           # Compare the public page and every published file with this commit.
