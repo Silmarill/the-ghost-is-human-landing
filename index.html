@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Noir — Чья это память?</title>
+  <meta name="description" content="Neon Noir — сюжетный FPS-рогалик для Windows. Войдите в чужую память и помогите людям и синтетикам вырваться из прошлого.">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    if (location.protocol === "https:" && location.hostname === "ghost.nekafedra.ru") {
+      (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j=0; j<document.scripts.length; j++) {
+          if (document.scripts[j].src === r) return;
+        }
+        k=e.createElement(t); a=e.getElementsByTagName(t)[0];
+        k.async=1; k.src=r; a.parentNode.insertBefore(k,a);
+      })(window,document,"script","https://mc.yandex.ru/metrika/tag.js?id=115172623","ym");
+      ym(115172623,"init",{ssr:true,webvisor:false,clickmap:false,accurateTrackBounce:true,trackLinks:false});
+    }
+  </script>
+  <script defer src="site.js"></script>
+  <script defer src="atmosphere.js"></script>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="warm" cx=".46" cy=".58" r=".5">
+      <stop stop-color="#ffbf83" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#ff9759" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dream" x2=".8" y2="1">
+      <stop stop-color="#ffa16a" stop-opacity=".12"/>
+      <stop offset=".58" stop-color="#ffe3ad"/>
+      <stop offset="1" stop-color="#ffbc80" stop-opacity=".3"/>
+    </linearGradient>
+    <path id="plate" fill="currentColor" stroke="none" d="M0 14 14 0V38L0 26Z"/>
+    <g id="gear" stroke="none">
+      <path fill="currentColor" d="M37 54A53 53 0 0 1 86 3v9a44 44 0 0 0-40 42L36 66V55Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="4" d="M96 8h19l22 22v23l12 12M96 19h14l16 16v13M130 9l18 18v15l12 12"/>
+      <path fill="currentColor" d="M94 4h8v8h-8zM94 15h8v8h-8zM126 5h8v8h-8zM122 44h8v8h-8zM156 50h8v8h-8z"/>
+      <path fill="currentColor" d="M38 52l-10-2 2-12 11 1Zm6-21-8-7 8-10 9 6Zm15-17-4-10 11-5 5 10Z"/>
+    </g>
+    <g id="sides">
+      <use href="#plate" x="23" y="54"/>
+      <use href="#plate" transform="translate(157 54) scale(-1 1)"/>
+    </g>
+    <g id="dreamer" stroke="none">
+      <path fill="none" stroke="currentColor" stroke-width="3" d="M45 99V69l9-10V45l19-20h12M135 99V69l-10-10M54 77v14l9 9m63-23v14l-9 9"/>
+      <ellipse cx="90" cy="65" rx="38" ry="42" fill="url(#warm)"/>
+      <g fill="none" stroke-linejoin="bevel">
+        <path stroke="url(#dream)" stroke-width="2.6" d="M63 61V46l13-12h28l13 12v15M64 68l4 15 15 13h14l15-13 4-15"/>
+        <path stroke="#ffdaa3" opacity=".8" stroke-width="2.6" d="M69 62l8 4h7m12 0h7l8-4"/>
+        <path stroke="#ffe0b0" opacity=".78" stroke-width="2" d="M81 81l5 2h8l5-2"/>
+        <path stroke="#ffc28e" opacity=".58" stroke-width="2" d="M68 55h8l9 4m10 0 9-4h8M90 64l-3 10h6"/>
+      </g>
+    </g>
+    <g id="identity"><use href="#gear"/><use href="#sides"/><use href="#dreamer"/></g>
+  </defs>
+</svg>
+<div id="entry" hidden>
+  <span class="echo" aria-hidden="true"></span>
+  <canvas class="pixels" aria-hidden="true"></canvas>
+  <svg viewBox="0 0 180 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+    <use href="#gear"/>
+    <use class="sides" href="#sides"/>
+    <use href="#dreamer"/>
+    <defs>
+      <clipPath id="seat"><path d="M54 19H91V103H54Z"/></clipPath>
+    </defs>
+    <g fill="currentColor" stroke="none" fill-rule="evenodd">
+      <g clip-path="url(#seat)">
+        <path class="door" d="M91 25H73L54 45V54L58 58V78L76 101H91ZM65 57L86 61V70L74 69L65 65Z"/>
+      </g>
+      <g transform="translate(180 0) scale(-1 1)">
+        <g clip-path="url(#seat)">
+          <path class="door" d="M91 25H86V19H70L54 35V54L58 58V78L76 101H91ZM65 57L86 61V70L74 69L65 65Z"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+  <strong lang="en">THE GHOST <span>IS HUMAN</span></strong>
+  <span id="motto">
+    <span lang="en">The human creates.</span>
+    <span lang="en">The machine generates.</span>
+    <span>Сгенерировано с душой.</span>
+  </span>
+  <button id="connect" aria-label="Подключиться" aria-describedby="motto">
+    <svg viewBox="0 0 180 72" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M1 36h38l9-9h7m70 0h7l9 9h38M48 45h7m70 0h7"/>
+      <circle cx="90" cy="36" r="32" fill="#0a131e" stroke-opacity=".7"/>
+      <path class="coupling" d="M74 14a27 27 0 0 0 0 44m32-44a27 27 0 0 1 0 44"/>
+      <path class="pin-left" stroke-width="3" d="M75 26l10 10-10 10"/>
+      <path class="pin-right" stroke-width="3" d="M105 26L95 36l10 10"/>
+      <path d="M90 23v26"/>
+    </svg>
+  </button>
+</div>
+<main>
+  <section id="top">
+    <img class="scene cover active" src="media/cover-hd.webp" fetchpriority="high" alt="">
+    <div class="echo" aria-hidden="true"></div>
+    <header>
+      <a href="#top" aria-label="Neon Noir"><svg width="76" height="52" viewBox="0 0 180 120" fill="none" stroke="#83e5ed" stroke-width="4">
+        <use href="#identity"/>
+      </svg></a>
+      <nav><a href="#about">Об игре</a><a href="#cases">Досье</a><a href="#play">Скачать</a></nav>
+    </header>
+    <div class="intro">
+      <div class="label" lang="en">Narrative FPS · Puzzles &amp; Mystery</div>
+      <h1>Neon <span>Noir</span></h1>
+      <p id="line">В чужую душу спускаясь,<br>Находишь себя в глубине.</p>
+      <div class="actions"><a class="primary" href="#play">Играть <span>↗</span></a><a class="secondary" href="#cases">Досье <span>↓</span></a></div>
+    </div>
+  </section>
+  <section id="about">
+    <div class="art"><img src="media/file.webp" width="1000" height="1000" loading="lazy" alt="Досье и кабель подключения на столе Фрэнка"></div>
+    <article>
+      <div class="label">Об игре</div>
+      <h2>Дела, которые не закрываются</h2>
+      <p>Меня зовут Фрэнк. Я нуар. Ко мне приходят люди и синтетики. Один всё ещё сторожит дом, из которого давно вывели жильцов. Другую зовут из пустой палаты. Рабочий день у обоих давно кончился. Попробуйте им это объяснить.</p>
+      <p>Я подключаюсь к модулю Неонуара. Он собирает осколки памяти в комнаты, по которым можно пройти. Иногда я поворачиваю ручку и оказываюсь там, откуда только что вышел. Удобно. Даже возвращаться не надо.</p>
+      <p>Приходится разбираться, что каждый раз приводит клиента к этой двери. Иногда хватает паузы, чтобы он наконец заметил другую. Открывать её ему. Мне бы в такие минуты самому научиться ждать.</p>
+      <p>Работа, в общем, рутинная. Вот несколько дел за обычную неделю. Если, конечно, интересно.</p>
+      <a class="link" href="#cases">Открыть досье ↓</a>
+    </article>
+  </section>
+  <section id="cases">
+    <div class="label">Досье пациентов</div>
+    <h2>Обычная неделя</h2>
+    <div class="grid">
+      <div>
+        <button aria-expanded="true">
+          <img src="media/k41_orpheus.webp" width="72" height="88" loading="lazy" alt="">
+          <span>K-41 «Орфей»<small>Охранник жилого комплекса</small></span>
+        </button>
+        <div class="panel"><p>«До возвращения жильцов». Вот и весь приказ. Я перечитал его дважды. Ни даты, ни фамилии того, кто придёт на смену. Удобно составлено, если стоять у двери предстоит кому-то другому.</p></div>
+        <button aria-expanded="false">
+          <img src="media/celia_nox.webp" width="72" height="88" loading="lazy" alt="">
+          <span>Селия Нокс<small>Ведущая вечернего эфира</small></span>
+        </button>
+        <div class="panel" inert><p>Спросил Селию, нравится ли ей смотреть свой эфир из дома. Она помолчала. Я уже хотел переформулировать вопрос, когда понял, что сам жду от неё ответа так же нетерпеливо, как её зрители.</p></div>
+        <button aria-expanded="false">
+          <img src="media/sister_ember.webp" width="72" height="88" loading="lazy" alt="">
+          <span>Сестра Эмбер<small>Медицинский синтетик</small></span>
+        </button>
+        <div class="panel" inert><p>Эмбер помнит, кому оставить дверь приоткрытой и кто мёрзнет под одним одеялом. После сеанса у неё опять не слушались пальцы. Я помог ей надеть пальто. Она дважды извинилась.</p></div>
+      </div>
+      <figure>
+        <figcaption class="shot-caption" lang="en">TOTAL IN-GAME AI SLOP</figcaption>
+        <button class="art" aria-label="Увеличить кадр"><img src="media/orpheus.webp" width="1280" height="708" loading="lazy" alt="Игровой кадр из дела K-41"></button>
+      </figure>
+    </div>
+  </section>
+  <section id="play">
+    <div class="label">PC / Windows</div>
+    <h2>Сеанс уже начался.</h2>
+    <p>За вход платить необязательно.<br>Исход будет один.</p>
+    <div class="actions">
+      <button class="choice" id="download"><span class="shell">Скачать бесплатно</span><small role="status"></small></button>
+      <button class="choice" id="vkplay"><span class="shell">Купить на VK Play</span><small role="status"></small></button>
+    </div>
+    <a class="link" id="telegram" hidden>Telegram ↗</a>
+  </section>
+</main>
+<footer>© THE GHOST IS HUMAN <a href="#top">Наверх ↑</a></footer>
+<dialog><button aria-label="Закрыть">×</button><img alt=""></dialog>
+</body>
+</html>
