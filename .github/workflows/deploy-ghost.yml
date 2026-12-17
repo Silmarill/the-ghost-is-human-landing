@@ -1,0 +1,80 @@
+name: Deploy Ghost
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghost-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Publish static files and verify HTTPS
+        env:
+          GHOST_DEPLOY_SSH_KEY: ${{ secrets.GHOST_DEPLOY_SSH_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$GHOST_DEPLOY_SSH_KEY" ]]; then
+            echo 'Set the GHOST_DEPLOY_SSH_KEY repository secret.' >&2
+            exit 1
+          fi
+
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          printf '%s\n' "$GHOST_DEPLOY_SSH_KEY" | tr -d '\r' > "$work/key"
+          unset GHOST_DEPLOY_SSH_KEY
+          printf '%s\n' '193.233.247.161 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIlSm5Iw7SUnFZzSOowwqzNveBY94J0B6HCHfcDIDwKn' > "$work/known_hosts"
+
+          # Publish only the tracked site files, including the current media tree.
+          git ls-files -z -- index.html style.css site.js atmosphere.js media/ > "$work/files.list"
+          mapfile -d '' -t files < "$work/files.list"
+          for file in "${files[@]}"; do
+            if [[ ! -f "$file" || -L "$file" || ! -s "$file" ]]; then
+              printf 'Invalid release file: %s\n' "$file" >&2
+              exit 1
+            fi
+          done
+          tar --format=ustar --null --no-recursion -cf "$work/release.tar" -T "$work/files.list"
+
+          ssh_options=(
+            -T -i "$work/key" -o IdentitiesOnly=yes -o BatchMode=yes
+            -o ConnectTimeout=15 -o StrictHostKeyChecking=yes
+            -o GlobalKnownHostsFile=none -o UserKnownHostsFile="$work/known_hosts"
+          )
+          ssh "${ssh_options[@]}" ghost-deploy@193.233.247.161 check < /dev/null
+          if ssh "${ssh_options[@]}" ghost-deploy@193.233.247.161 id < /dev/null; then
+            echo 'Unexpected remote command was accepted.' >&2
+            exit 1
+          else
+            status=$?
+            if [[ "$status" -ne 1 ]]; then
+              exit "$status"
+            fi
+          fi
+          echo 'Unexpected command rejected over SSH'
+          ssh "${ssh_options[@]}" ghost-deploy@193.233.247.161 "deploy $GITHUB_SHA" < "$work/release.tar"
+
+          # Compare the public page and every published file with this commit.
+          curl --fail --silent --show-error --retry 3 --max-time 15 \
+            "https://ghost.nekafedra.ru/?release=$GITHUB_SHA" -o "$work/download"
+          cmp -- index.html "$work/download"
+          for file in "${files[@]}"; do
+            curl --fail --silent --show-error --retry 3 --max-time 15 \
+              "https://ghost.nekafedra.ru/$file?release=$GITHUB_SHA" -o "$work/download"
+            cmp -- "$file" "$work/download"
+          done
+          printf 'HTTPS matches commit %s (%s files)\n' "$GITHUB_SHA" "${#files[@]}"
